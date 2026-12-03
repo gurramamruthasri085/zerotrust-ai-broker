@@ -13,7 +13,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY audit ./audit
 COPY broker ./broker
 COPY detection ./detection
-COPY identity ./identity
 COPY policy ./policy
 COPY sentinel_sandbox ./sentinel_sandbox
 

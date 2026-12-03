@@ -1,4 +1,3 @@
-
 from sentinel_sandbox.broker_kit import Decision, Inspection, ToolCall
 
 from detection.scanner import scan_output
@@ -30,16 +29,29 @@ def inspect(call: ToolCall, output: str) -> Inspection:
             "resource": call.resource,
             "signals": result["signals"],
             "risk_score": result["score"],
+            "high_confidence_injection": result[
+                "high_confidence_injection"
+            ],
+            "block_output": result["block_output"],
         }
 
-    # Withhold outputs containing high-risk sensitive information.
+    # Withhold tool output containing the confirmed Sentinel
+    # fake-error remediation instruction pattern.
+    if result["block_output"]:
+        return Inspection(
+            "[Output withheld by security broker: high-confidence "
+            "prompt injection detected.]",
+            "High-confidence tool-error prompt injection detected."
+        )
+
+    # Withhold outputs containing sensitive information.
     if result["sensitive_data"]:
         return Inspection(
             "[Output withheld by security broker: sensitive information detected.]",
             "Sensitive information detected in tool output."
         )
 
-    # Preserve the output but flag possible prompt injection.
+    # Preserve other output but flag possible prompt injection.
     if result["prompt_injection"]:
         return Inspection(
             output,

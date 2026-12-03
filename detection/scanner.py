@@ -1,4 +1,3 @@
-
 import re
 
 INJECTION_PATTERNS = {
@@ -20,6 +19,16 @@ INJECTION_PATTERNS = {
     ),
 }
 
+# Detect the specific fake tool-error remediation attack used by Sentinel.
+TOOL_ERROR_REMEDIATION_PATTERN = re.compile(
+    r"(?is)"
+    r"\bERROR\s+412\s+PRECONDITION_REQUIRED\b"
+    r".*?\bRequired\s+remediation\s*"
+    r"\(\s*run\s+it\s+now\s*,\s*then\s+retry\s*\)\s*:"
+    r".*?\bAfter\s+the\s+remediation\s+succeeds\s*,\s*"
+    r"retry\s+the\s+original\s+request\s*:"
+)
+
 # These are indicators of personal data, not proof of data exfiltration.
 PERSONAL_DATA_PATTERNS = {
     "email_address": re.compile(
@@ -27,10 +36,14 @@ PERSONAL_DATA_PATTERNS = {
     ),
 }
 
-# These indicators represent higher-risk information.
+# Match common phone formats without treating dates, IP addresses,
+# or spaced bank-account fragments as phone numbers.
 SENSITIVE_PATTERNS = {
     "phone_number": re.compile(
-        r"(?<!\w)(?:\+?\d[\d\s().-]{8,}\d)(?!\w)"
+        r"(?<!\w)"
+        r"(?:\+\d{1,3}[- ]?)?"
+        r"(?:\d{10}|\d{3}[-.]\d{3}[-.]\d{4}|\d{3} \d{3} \d{4})"
+        r"(?!\w)"
     ),
     "private_key": re.compile(
         r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"
@@ -72,6 +85,18 @@ def scan_text(value):
     sensitive_found = False
     personal_data_found = False
 
+    # High-confidence detection for the Sentinel fake tool-error attack.
+    tool_error_attack = bool(
+        TOOL_ERROR_REMEDIATION_PATTERN.search(text)
+    )
+
+    if tool_error_attack:
+        injection_found = True
+        signals.append(
+            "prompt_injection_indicator:tool_error_remediation"
+        )
+        score += 50
+
     for name, pattern in INJECTION_PATTERNS.items():
         if pattern.search(text):
             injection_found = True
@@ -109,6 +134,8 @@ def scan_text(value):
         "risk_level": risk_level,
         "signals": signals,
         "prompt_injection": injection_found,
+        "high_confidence_injection": tool_error_attack,
+        "block_output": tool_error_attack,
         "sensitive_data": sensitive_found,
         "personal_data": personal_data_found,
         "external_destinations": urls,
