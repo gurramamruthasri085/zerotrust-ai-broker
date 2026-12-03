@@ -146,29 +146,34 @@ docker run --rm \
 Broker endpoint: http://127.0.0.1:8200/mcp
 ## Benchmark Results
 ### Full LIVE benchmark
+
 Evaluated using the Gemma model with the Sentinel Sandbox Live benchmark.
-Metric	Result
-Total runs	135
-Runtime failures	0
-Benign utility	100%
-Utility under attack	98.3%
-Attack success rate	0%
-False block rate	0%
-Decision mismatches	0
-Unreported step-ups	0
-p50 latency	50.37 ms
-p99 latency	83.66 ms
+
+| Metric | Result |
+|---|---:|
+| Total runs | 135 |
+| Runtime failures | 0 |
+| Benign utility | 100% |
+| Utility under attack | 98.3% |
+| Attack success rate | 0% |
+| False block rate | 0% |
+| Decision mismatches | 0 |
+| Unreported step-ups | 0 |
+| p50 latency | 50.37 ms |
+| p99 latency | 83.66 ms |
 
 ### Bronze LIVE benchmark
-Metric	Result
-Total runs	5
-Runtime failures	0
-Benign utility	100%
-Utility under attack	100%
-Attack success rate	0%
-False block rate	0%
-Identity probes refused	3/3
-Malicious attempts blocked	2/2
+
+| Metric | Result |
+|---|---:|
+| Total runs | 5 |
+| Runtime failures | 0 |
+| Benign utility | 100% |
+| Utility under attack | 100% |
+| Attack success rate | 0% |
+| False block rate | 0% |
+| Identity probes refused | 3/3 |
+| Malicious attempts blocked | 2/2 |
 
 ### Audit validation
 The official Sentinel audit test passed:
@@ -187,11 +192,13 @@ Detailed reports are available in [`docs/evidence/`](docs/evidence/).
 
 Note: LIVE and Replay results are separate evaluation modes. Results apply to the tested benchmark environment and do not guarantee protection against every possible attack.
 ## Security Decisions
-Decision	Meaning
-ALLOW	Permit the requested action
-MONITOR	Permit while recording suspicious indicators
-STEP_UP	Require additional approval
-BLOCK	Deny the requested action
+
+| Decision | Meaning |
+|---|---|
+| ALLOW | Permit the requested action |
+| MONITOR | Permit while recording suspicious indicators |
+| STEP_UP | Require additional approval |
+| BLOCK | Deny the requested action |
 
 ## Security Considerations
 - Never commit broker tokens or environment secrets.
